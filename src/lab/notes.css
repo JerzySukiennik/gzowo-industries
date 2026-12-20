@@ -1,0 +1,182 @@
+#review {
+  position: fixed;
+  right: var(--pad, 24px);
+  top: clamp(84px, 15vh, 175px);
+  z-index: 16;
+  background: #0b141aeb;
+  border: 1px solid #90a6b050;
+  width: 252px;
+  color: #f6f5ea;
+  font:
+    400 14px 'Archivo Variable',
+    sans-serif;
+  border-radius: 10px;
+  overflow: auto;
+  max-height: 68dvh;
+  box-shadow: 0 12px 32px #0002;
+  scrollbar-width: thin;
+}
+#review[hidden],
+#review [hidden] {
+  display: none;
+}
+#review .toggle,
+#review .stars,
+#review .send {
+  display: flex;
+  align-items: center;
+}
+#review button {
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  border: 0;
+  cursor: pointer;
+}
+#review .toggle {
+  padding: 14px 16px;
+  gap: 8px;
+  font-weight: 600;
+  width: 100%;
+}
+#review .toggle svg {
+  color: #9deafa;
+}
+#review .toggle b {
+  font-size: 18px;
+  margin-left: auto;
+  font-weight: 300;
+  line-height: 1;
+}
+#review .toggle em {
+  color: #9deafa;
+  font: 500 11px var(--mono, monospace);
+}
+#review.collapsed {
+  width: auto;
+}
+#review form {
+  margin: 0;
+  padding: 0 15px 15px;
+  border-top: 1px solid #90a6b02e;
+}
+#review :is(select, textarea) {
+  background: #162630;
+  color: inherit;
+  border: 1px solid #90a6b044;
+  border-radius: 5px;
+  font: inherit;
+  padding: 9px;
+  width: 100%;
+  display: block;
+}
+#review select {
+  font-weight: 500;
+  cursor: pointer;
+  margin-top: 12px;
+}
+#review textarea {
+  resize: vertical;
+  min-height: 60px;
+  max-height: 24dvh;
+  line-height: 1.4;
+  background: #071014b3;
+}
+#review textarea::placeholder {
+  color: #90a6b0;
+}
+#review :focus-visible {
+  outline: 2px solid #9deafa;
+  outline-offset: 1px;
+}
+#review .stars {
+  gap: 4px;
+  padding-block: 6px;
+  justify-content: space-between;
+}
+#review .stars button {
+  padding: 6px;
+  width: 20%;
+  color: #90a6b0;
+  fill: none;
+  line-height: 0;
+}
+#review .stars button[aria-pressed='true'],
+#review .stars button:hover {
+  color: #ffb872;
+  fill: #ffb872;
+}
+#review .send {
+  justify-content: space-between;
+  margin-top: 10px;
+  gap: 8px;
+  color: #9deafa;
+  font-size: 12px;
+}
+#review .send button {
+  font-weight: 600;
+  font-size: 13px;
+  border-radius: 5px;
+  background: #9deafa;
+  color: #10191e;
+  padding: 9px 16px;
+}
+#review .send button:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+#review details {
+  margin-top: 13px;
+  border-top: 1px solid #90a6b044;
+  padding-top: 10px;
+  color: #d0dbe0;
+  font-size: 13px;
+}
+#review summary {
+  cursor: pointer;
+}
+#review .history {
+  max-height: 21dvh;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+#review .history div {
+  margin-top: 10px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+#review strong,
+#review time {
+  display: block;
+  color: #9deafa;
+  font-size: 12px;
+}
+#review time {
+  font-size: 11px;
+  color: #90a6b0;
+}
+@media (max-width: 900px), (max-height: 600px) {
+  #review {
+    top: 68px;
+    right: 16px;
+    max-height: calc(100dvh - 122px);
+    width: min(310px, calc(100vw - 32px));
+  }
+  #review .toggle {
+    padding: 10px 12px;
+  }
+  #review select,
+  #review textarea {
+    font-size: 16px;
+  }
+}
+@media (max-width: 900px) {
+  #review.collapsed {
+    border-radius: 8px;
+  }
+  #review.collapsed .toggle {
+    font-size: 12px;
+  }
+}

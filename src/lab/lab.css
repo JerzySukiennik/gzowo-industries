@@ -1,0 +1,223 @@
+@import '@fontsource-variable/archivo/standard.css';
+@import '@fontsource/ibm-plex-mono/latin-500.css';
+@import '@fontsource/ibm-plex-mono/latin-ext-500.css';
+* {
+  box-sizing: border-box;
+}
+:root {
+  color: #f6f5ea;
+  background: #10191e;
+  font-family: 'Archivo Variable', sans-serif;
+  --pad: clamp(22px, 4vw, 82px);
+  --mono: 'IBM Plex Mono', monospace;
+}
+body {
+  margin: 0;
+}
+#lab {
+  height: 100dvh;
+  overflow: hidden;
+  isolation: isolate;
+  position: relative;
+}
+#view,
+.frame {
+  position: absolute;
+  inset: 0;
+}
+#view {
+  background: radial-gradient(ellipse at 60% 41%, #354955 0%, #132028 50%, #0a1115 92%);
+}
+#view canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+#view .source {
+  height: 100%;
+  width: 100%;
+  object-fit: contain;
+  display: block;
+  position: relative;
+  left: 8.5%;
+  mask-image: radial-gradient(ellipse min(43vw, 48vh) 71% at center, black 56%, transparent 100%);
+}
+.frame {
+  pointer-events: none;
+  background:
+    linear-gradient(0deg, #070e13fa, transparent 24%, transparent 81%, #071014b3),
+    linear-gradient(90deg, #0913189c, transparent 42%);
+}
+header,
+footer {
+  position: absolute;
+  left: var(--pad);
+  right: var(--pad);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+header {
+  top: var(--pad);
+  pointer-events: none;
+}
+.brand {
+  font-weight: 850;
+  font-stretch: 125%;
+  font-size: clamp(12px, 1.3vw, 22px);
+  letter-spacing: -0.02em;
+  display: flex;
+  gap: 0.32em;
+  align-items: center;
+}
+.brand b {
+  font-weight: 350;
+}
+.brand img {
+  width: 2.55em;
+  margin-right: 0.58em;
+}
+.live,
+small {
+  font: 500 11px var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.live i {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 100%;
+  background: #9deafa;
+  box-shadow: 0 0 12px #9deafa;
+}
+.caption {
+  position: absolute;
+  left: var(--pad);
+  bottom: 20%;
+  pointer-events: none;
+  text-shadow: 0 2px 25px #10191e66;
+}
+small {
+  color: #9deafa;
+}
+h1 {
+  font-size: clamp(42px, 5.3vw, 116px);
+  letter-spacing: -0.06em;
+  font-weight: 650;
+  margin: 0.17em 0;
+  line-height: 1;
+  font-stretch: 110%;
+}
+p {
+  font-size: clamp(13px, 1.12vw, 18px);
+  font-weight: 400;
+  margin: 1.1em 0 0;
+  color: #d0dbe0;
+}
+footer {
+  bottom: var(--pad);
+  border-top: 1px solid #90a6b066;
+}
+nav,
+#arrows {
+  display: flex;
+  align-items: stretch;
+}
+nav {
+  flex: 1;
+  overflow-x: auto;
+  gap: clamp(20px, 3vw, 55px);
+  scrollbar-width: none;
+}
+button {
+  color: #a6bbc5;
+  background: none;
+  border: 0;
+  padding: 16px 0 0;
+  font:
+    500 15px 'Archivo Variable',
+    sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.15s ease;
+  position: relative;
+}
+button:is(:hover, :focus-visible, [aria-current='true']) {
+  color: white;
+}
+button:focus-visible {
+  outline: 2px solid #9deafa;
+  outline-offset: -2px;
+}
+button[aria-current='true']:before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: #9deafa;
+}
+#arrows button {
+  padding: 10px 0 0 22px;
+  font-size: 25px;
+  line-height: 1.15;
+}
+@media (max-width: 720px) {
+  .brand {
+    font-size: 11px;
+  }
+  .live,
+  small {
+    font-size: 9px;
+    gap: 8px;
+  }
+  #view .source {
+    left: 0;
+    object-fit: cover;
+    height: 69%;
+    margin-top: 9vh;
+    mask-image: linear-gradient(#0000, #000 20%, #000 73%, #0000);
+  }
+  .caption {
+    bottom: 16%;
+  }
+  #arrows {
+    display: none;
+  }
+  nav button {
+    font-size: 14px;
+  }
+  .caption p {
+    max-width: 85vw;
+    line-height: 1.45;
+  }
+  h1 {
+    font-size: clamp(31px, 9vw, 54px);
+  }
+}
+@media (max-height: 500px) {
+  :root {
+    --pad: 16px;
+  }
+  .caption {
+    bottom: 23%;
+  }
+  h1 {
+    font-size: 34px;
+  }
+}
+@media (min-width: 721px) {
+  #view .source.visor {
+    mask-image: radial-gradient(
+      ellipse min(45vw, 61vh) min(48vw, 63vh) at center,
+      black 55%,
+      transparent 100%
+    );
+  }
+}
