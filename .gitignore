@@ -1,0 +1,23 @@
+references/
+Niepotrzebne/
+.DS_Store
+node_modules/
+*.blend1
+# Private working materials supplied with the brief
+/PROMPT.md
+/BRIEF.md
+/research/
+# Local tools and secrets
+.env
+.env.*
+*.pem
+*.key
+.venv/
+__pycache__/
+*.pyc
+*.log
+*.blend[0-9]*
+dist/
+coverage/
+playwright-report/
+test-results/
