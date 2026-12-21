@@ -6,7 +6,7 @@ Build a new, playable, single-player coastal flight game. A player should recogn
 
 ## Direction
 
-The first Mark has an unbroken smoked flight visor, a horizontal optic, exposed champagne alloy on the jaw rails, dark cherry automotive shells and a vertical, twin-channel power cell. Curved glazed concrete and slatted wood around a recessed machine floor. Sunset afterglow over a dark Pacific, warm service lights, cool task lighting and reflected strips of both in the clearcoat. Thin ivory instrumentation, amber for action, ice blue for system feedback. Polish player-facing text. A capable, recognizable fictional founder, a distinctive gaze and expressions that anticipate the machinery.
+The first Mark now has an angular, articulated face shield with twin optical apertures, restrained champagne alloy, broad brushed titanium panels and a vertical twin-channel cell. Cherry paint is available at the design bench. Curved glazed concrete and slatted wood around a recessed machine floor. Sunset afterglow over a dark Pacific, warm service lights, cool task lighting and reflected strips of both in the clearcoat. Thin ivory instrumentation, amber for action, ice blue for system feedback. Polish player-facing text. A capable, recognizable fictional founder, a distinctive gaze and expressions that anticipate the machinery.
 
 ## Milestones and acceptance
 

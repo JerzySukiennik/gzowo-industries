@@ -9,3 +9,5 @@
 - 2026-12-20. Test a sculpted flight corridor and ocean before expanding the coastline so the player can launch and return throughout development.
 - 2026-12-21. Replace the panoramic motorcycle-like helmet with a fitted angular face shield built from visibly distinct structural plates, and simplify the metal shell after the first local review.
 - 2026-12-21. Use the owner's white Roadster from his recent vehicle studio at his request, leaving its driving system and all unrelated assets out of the game.
+- 2026-12-21. Choose route B for the founder because its hazel eyes and lower lid opening read as focused in the matched stills.
+- 2026-12-21. Move the stairs and cut a service alcove into the rear wall to give the pilot a quieter silhouette and the workshop a deeper sightline.

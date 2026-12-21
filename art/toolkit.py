@@ -201,7 +201,7 @@ def area(name, p, target, power, width, height, tint=(1,1,1), spread=pi):
     return o
 
 
-def frame(path, p, target, lens=52, w=1080, h=720, spp=4, aperture=0, engine='CYCLES', focus=None):
+def frame(path, p, target, lens=52, w=1080, h=720, spp=4, aperture=0, engine='CYCLES', focus=None, keep_camera=False):
     scene=bpy.context.scene
     camera=bpy.data.cameras.new('Sensor')
     camera.lens=lens
@@ -239,4 +239,5 @@ def frame(path, p, target, lens=52, w=1080, h=720, spp=4, aperture=0, engine='CY
         if hasattr(scene.eevee,'use_gtao'):
             scene.eevee.use_gtao=True
     bpy.ops.render.render(write_still=True)
-    bpy.data.objects.remove(o,do_unlink=True)
+    if not keep_camera:
+        bpy.data.objects.remove(o,do_unlink=True)
