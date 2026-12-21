@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { basename } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { validateBytes } from 'gltf-validator'
-import { parts, zones, effects, hinges } from '../src/rig/catalog.ts'
+import { parts, zones, effects, hinges, areas } from '../src/rig/catalog.ts'
 
 export function requireNames(doc, model) {
   const errors = []
@@ -69,6 +69,17 @@ export function requireNames(doc, model) {
       'mouthSmileRight',
     ])
       if (!morphs.has(name)) fail('Missing morph ' + name)
+  } else if (model === 'equipment') {
+    check('Equipment')
+    for (const group of areas) {
+      for (const index of [1, 2]) {
+        const key = group + '_' + index
+        check(key, 'Equipment')
+        check(key + '_port', key)
+        check(key + '_body', key)
+      }
+    }
+    for (const tertiary of ['beacon', 'stripe']) check(tertiary, 'Equipment')
   } else if (model === 'arm') {
     for (const key of ['Plinth', 'Boom', 'Jib', 'Wrist', 'JawA', 'JawB']) check(key)
   } else fail('No contract for ' + model)
@@ -121,6 +132,6 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const list = process.argv.slice(2)
   for (const f of list.length
     ? list
-    : ['mark', 'hangar', 'founder', 'arm'].map((m) => 'public/models/' + m + '.glb'))
+    : ['mark', 'hangar', 'founder', 'arm', 'equipment'].map((m) => 'public/models/' + m + '.glb'))
     await inspect(f)
 }
