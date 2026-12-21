@@ -3,7 +3,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { EXRLoader } from 'three/addons/loaders/EXRLoader.js'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { Arm } from '../rig/arm.ts'
-import { Face } from '../rig/face.ts'
+import { Face, fitFounder } from '../rig/face.ts'
 import { ramp, pulse } from '../rig/motion.ts'
 
 export async function mount(container: HTMLElement, name: string, revision: number) {
@@ -24,9 +24,10 @@ export async function mount(container: HTMLElement, name: string, revision: numb
   renderer.shadowMap.type = T.PCFShadowMap
   stage.append(renderer.domElement, ui)
   const controls = new OrbitControls(camera, renderer.domElement)
-  const [studio, { scene: model }] = await Promise.all([
+  const [studio, { scene: model }, pilot] = await Promise.all([
     new EXRLoader().loadAsync('./env/studio.exr'),
     new GLTFLoader().loadAsync('./models/' + name + '.glb?rev=' + revision),
+    name === 'mark' ? new GLTFLoader().loadAsync('./models/founder.glb?fit=' + revision) : null,
   ])
   studio.mapping = T.EquirectangularReflectionMapping
   scene.environment = studio
@@ -46,7 +47,7 @@ export async function mount(container: HTMLElement, name: string, revision: numb
   } else {
     model.traverse((o) => {
       if (o instanceof T.Mesh) {
-        o.receiveShadow = true
+        o.receiveShadow = !o.name.startsWith('RS_')
         o.castShadow = true
       }
     })
@@ -69,6 +70,8 @@ export async function mount(container: HTMLElement, name: string, revision: numb
     }
   }
   const face = isFace ? new Face(model) : null
+  const fitted = pilot ? fitFounder(model, pilot.scene) : null
+  if (fitted) fitted.root.visible = false
   const arm = name === 'arm' ? new Arm(model) : null
   arm?.aim(1.11, 1.1, 0.04)
   face?.demo(0)
@@ -150,7 +153,20 @@ export async function mount(container: HTMLElement, name: string, revision: numb
       }
       if (visor)
         visor.rotation.x =
-          -1.57 * (ramp(0.1, 1.23, time) - ramp(2.84, 3.54, time)) + 0.015 * pulse(3.55, 0.18, time)
+          -((84 * Math.PI) / 180) * (ramp(0.1, 1.23, time) - ramp(2.84, 3.54, time)) +
+          0.015 * pulse(3.55, 0.18, time)
+      if (fitted && visor) {
+        fitted.root.visible = visor.rotation.x < -0.003
+        fitted.pose(
+          time,
+          0.28 * Math.sin(time * 1.35),
+          0.05,
+          0,
+          0.17,
+          0.25 * pulse(1, 1.9, time),
+          pulse(3.35, 0.24, time),
+        )
+      }
       if (bay)
         model.getObjectByName('Door')!.position.y = 4.48 * (ramp(0.1, 1.5, time) - ramp(2.4, 3.95, time))
       render()

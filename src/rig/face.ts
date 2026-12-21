@@ -85,3 +85,14 @@ export class Face {
     )
   }
 }
+
+/** Preserve the bind pose in metres, then follow the neck through every shot. */
+export function fitFounder(suit: Object3D, model: Object3D) {
+  const hinge = suit.getObjectByName('joint_head')
+  if (!hinge) throw Error('Missing head pivot')
+  hinge.attach(model)
+  const face = new Face(model)
+  face.hair.visible = false
+  face.pose(0)
+  return face
+}
