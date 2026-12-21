@@ -30,7 +30,7 @@ class Scalp:
                 [0]*13]),kx=2,ky=2)
         self.border=PchipInterpolator([0,13,28,40,47,53,59,63,67,70,74,77,80,84,89,96,103,109,115,124,153,180],
                 [71,73,76,73,67,53,36,22,6,-13,-23,-10,-4,4,8,7,-4,-27,-51,-69,-79,-78])
-        self.full=1 if v.complex else .28
+        self.full=.62 if v.complex else .28
 
     def hairline(self,a):
         phi=np.degrees(a)
@@ -102,7 +102,7 @@ class Scalp:
         # Combed backwards with a slight part over the left temple.
         sway=.11*np.sin(11*a)+.14*np.cos(8*a+.075*y0)
         slope=rng.uniform(-.09,.09,(count,1))+sway
-        vx=-.17-.48*full*front+.29*np.sin(a)+slope
+        vx=-.17-.48*(1. if self.v.complex else full)*front+.29*np.sin(a)+slope
         vy=.76+.13*np.cos(5*a)+.19*slope
         vz=-.50-.48*top-.16*front
         guide=np.stack([vx,vy,vz],axis=-1)
@@ -132,6 +132,9 @@ class Scalp:
             width=width*rng.uniform(.049,.115,(count,1))
         else:
             width=width*rng.uniform(1.83,4.03,(count,1))*(1.+.11*top)
+            # Narrow the base before it reaches the forehead. A gradient at
+            # the texture edge alone can disappear in the smaller mip levels.
+            width*=.21+.79*smooth(-.3,9.,y-self.hairline(angle))
         roll=rng.uniform(-.34,.34,(count,1))+.29*np.sin(4.3*t+wave)
         width_dir=norm(np.cross(sn,norm(np.gradient(p,axis=1))))
         width_dir=norm(width_dir*np.cos(roll[...,None])+sn*np.sin(roll[...,None]))
@@ -149,6 +152,8 @@ class Scalp:
         if flyaway:factor*=.78
         factor=np.repeat(factor[...,None],m,axis=2).reshape(-1)
         c=np.column_stack([factor,.91*factor,.9*factor,np.ones_like(factor)])
+        if flyaway:
+            c[:,3]=np.repeat(np.broadcast_to(.91-.67*smooth(.52,1.,t),p.shape[:2]).ravel(),m)
         uv=None
         if not flyaway:
             strip=rng.integers(0,8,(count,1,1))
@@ -168,7 +173,7 @@ class Scalp:
         t=np.linspace(0.,1.,n)[None,:]
         a=rng.uniform(-1.43,1.43,(count,1))
         side=smooth(.56,1.16,np.abs(a))
-        start=self.hairline(a)-rng.uniform(-1.4,6.72,(count,1))
+        start=self.hairline(a)-rng.uniform(-1.65,7.36,(count,1))
         length=rng.uniform(6.,16.,(count,1))
         y=start+length*t
         angle=a+t*length*(-.0056*(1.-side)+.0053*np.sign(a)*side)+rng.uniform(-.035,.035,(count,1))*t*t
@@ -179,11 +184,12 @@ class Scalp:
         p+=sn*d[...,None]
         tangent=norm(np.gradient(p,axis=1))
         direction=norm(np.cross(sn,tangent)+.19*sn)
-        half=direction*(rng.uniform(.053,.133,(count,1))*(1.-.86*t))[...,None]
+        half=direction*(rng.uniform(.061,.144,(count,1))*(1.-.86*t))[...,None]
         pts=np.stack([p-half,p+half],axis=2).reshape(-1,3)
         f=(grid_faces(n,2)[None,:,:]+np.arange(count)[:,None,None]*(2*n)).reshape(-1,4)
         shade=np.repeat(rng.uniform(.39,.91,(count,1)),2*n,axis=0)
-        c=np.hstack([shade,.91*shade,.88*shade,np.ones_like(shade)])
+        opacity=rng.uniform(.61,.96,(count,1))*smooth(-.14,.36,t)*smooth(1.17,.71,t)
+        c=np.hstack([shade,.91*shade,.88*shade,np.repeat(opacity.ravel(),2)[:,None]])
         self.v.put('Hairline','HairFiber',pts,f,c,parent='Hair')
 
 
@@ -219,7 +225,9 @@ def atlas():
             center=start+np.sin(5.5*t+rng.uniform(-np.pi,np.pi))*rng.uniform(.43,3.8)*t
             center+=rng.normal(0.,4.)*t
             width=rng.uniform(.46,1.18)*smooth(length+.04,length-.43,t)
+            onset=rng.uniform(-.04,.16)
             mask=smooth(width+.5,width-.19,np.abs(x-center))*smooth(length,length-.06,t)
+            mask*=smooth(onset,onset+.065,t)
             alpha=np.maximum(alpha,mask)
             col=mix(col,rng.uniform(.47,1.75),mask)
         alpha=np.maximum(alpha,.31*gauss((x/w-.5)/.154)*smooth(.67,.31,t))

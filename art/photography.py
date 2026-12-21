@@ -62,8 +62,8 @@ for s,side in [(1,'L'),(-1,'R')]:
     suit['joint_upperarm_'+side].rotation_euler.y=-s*.061
     suit['joint_forearm_'+side].rotation_euler.x=-.14 if s==1 else -.083
     suit['joint_hand_'+side].rotation_euler.z=.146*s
-suit['joint_head'].rotation_euler.x=.036
-suit['joint_head'].rotation_euler.z=.042
+suit['joint_head'].rotation_euler.x=-.044
+suit['joint_head'].rotation_euler.z=.119
 if args.shot in ['portrait','eyes']:
     suit['joint_head'].rotation_euler.x=0
     suit['joint_head'].rotation_euler.z=0
@@ -106,6 +106,9 @@ if args.shot in ['eyes','portrait']:
     area('Monitor',(.2,-.18,1.636),(0,-.093,1.73),.21,.083,.013,(.22,.7,1))
 
 for m in bpy.data.materials:
+    if m.name in ('Bay_Service','Bay_Linen','Bay_Opal'):
+        bs=m.node_tree.nodes.get('Principled BSDF')
+        if bs:bs.inputs['Emission Strength'].default_value*=.58
     if m.name.startswith('GI_Glow'):
         bs=m.node_tree.nodes.get('Principled BSDF')
         if bs:bs.inputs['Emission Strength'].default_value=15
@@ -129,7 +132,7 @@ nt.links.new(rl.outputs['Image'],glow.inputs['Image'])
 nt.links.new(glow.outputs['Image'],comp.inputs['Image'])
 
 shots={
-    'bay':((1.65,-4.67,1.015),(0,0,1.027),35,1.97,1.63),
+    'bay':((1.27,-4.89,.817),(0,0,1.003),35,1.97,1.59),
     'armor':((-.721,-2.646,.832),(0,0,1.425),45,1.83,1.83),
     'portrait':((.092,-1.00,1.764),(0,-.078,1.721),76,1.76,3.8),
     'macro':((.316,-.796,1.693),(0,-.054,1.733),66,1.77,4.2),

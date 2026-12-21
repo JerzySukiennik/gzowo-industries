@@ -41,7 +41,7 @@ def geometry(names, evaluate=False):
     return BVHTree.FromPolygons(verts,faces,all_triangles=True),verts,faces,labels
 
 
-def assess(target, shell, description, reject=True, verbose=False):
+def assess(target, shell, description, verbose=False):
     a_av,a_p,a_f,a_names=target
     b_av,b_p,b_f,b_names=shell
     clash = a_av.overlap(b_av)
@@ -53,9 +53,8 @@ def assess(target, shell, description, reject=True, verbose=False):
             xyz = np.asarray(points)
             print('overlap', description, name, len(points)//3,
                   xyz.min(axis=0).round(1),xyz.max(axis=0).round(1))
-        if reject:
-            return False
-    if not clash and verbose:
+        return False
+    if verbose:
         location,_,index,d=min((b_av.find_nearest(p) for p in a_p),key=lambda q:q[3])
         print('clearance',description, b_names[index], round(d,2),tuple(round(i,1) for i in location))
     return True
@@ -80,8 +79,7 @@ def verify():
         nodes['visor'].rotation_euler.x=radians(-angle)
         bpy.context.view_layer.update()
         gate=geometry(moving)
-        if os.getenv('GI_INTERFERENCE'):
-            assess(fixed,gate,f'gate={angle} / structure',reject=False)
+        ok &= assess(fixed,gate,f'gate={angle} / structure')
         for jaw,person in faces:
             ok &= assess(person,gate,f'jaw={jaw} / gate={angle}',verbose=angle in (0,15,45,70,90))
     print('fit', 'PASS' if ok else 'FAIL')

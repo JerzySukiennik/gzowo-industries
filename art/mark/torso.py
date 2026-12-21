@@ -123,9 +123,9 @@ def breast(body,neck):
         # and sternum return both change tangent before the bottom seam.
         def wing(u,v):
             a,b,l,h,d = curve([
-                (0,7.0,65,1333,1392,10),
-                (.15,10.5,69,1351,1409,10),
-                (.37,12.4,73,1379,1437,10),
+                (0,7.0,65,1298,1381,12),
+                (.15,9.0,69,1324,1396,12),
+                (.37,12.4,73,1375,1433,11),
                 (.67,12.3,71,1444,1478,10),
                 (.88,9.3,61,1474,1507,11),
                 (1,5.5,54,1490,1521,11)],v)
@@ -158,21 +158,21 @@ def breast(body,neck):
         disc(name,DK,p+n*1.35,n,6.45,3,.52,16)
         bolt(name,p+n*2.13,n,5.2,TI,12)
         # Split intake below each wing and a lower floating rib cover.
-        sector(name,DK,body,[(0,7,92,1307,1332,1),
-                             (.62,6,83,1331,1407,3),
+        sector(name,DK,body,[(0,7,92,1263,1316,1),
+                             (.62,6,83,1300,1397,3),
                              (1,1,65,1376,1432,4)],side=s,nu=13,nv=5,bevel=2,depth=16)
-        lower = sector(name,PAINT,body,[(0,5,78,1295,1331,6),
-                                        (.39,5,75,1309,1358,9),
-                                        (1,8,67,1329,1384,9)],side=s,nu=14,nv=5,
-                       bulge=3.9,bevel=2,depth=14,crease=lambda u,v:5*sin(pi*u))
-        inset(name,AU,lower,[(0,.242,.85,.51,.53,1.4),
-                             (1,.297,.905,.64,.749,2.6)],radial(s*39),nu=11,nv=2,
+        lower = sector(name,PAINT,body,[(0,5,78,1258,1319,11),
+                                        (.39,5,75,1274,1343,12),
+                                        (1,8,67,1295,1375,10)],side=s,nu=14,nv=5,
+                       bulge=1.6,bevel=1.55,depth=14,crease=lambda u,v:-4*sin(pi*u))
+        inset(name,AU,lower,[(0,.362,.85,.51,.53,1.4),
+                             (1,.409,.905,.59,.664,2.1)],radial(s*39),nu=11,nv=2,
               depth=5,bevel=1.04)
         sector(name,TI,body,[(0,57,98,1336,1370,4),
                               (1,77,109,1425,1439,7)],side=s,nu=6,nv=4,bevel=2,depth=15)
         # Inner edge of the yoke just under the power cell.
-        sector(name,TI,body,[(0,.1,9,1286,1296,6),
-                              (.45,.1,7,1312,1325,10),
+        sector(name,TI,body,[(0,.1,9,1254,1261,12),
+                              (.45,.1,7,1291,1304,12),
                               (1,.1,8,1357,1361,11)], side=s,nu=4,nv=4,bevel=1.1,depth=17)
     powercell(name)
 
@@ -270,40 +270,42 @@ def dorsal(body):
 
 def abdomen(body):
     name = 'shell_abdomen'
-    # Pressure lamellae redirect load to the belt. The internal hinges are
-    # staggered so adjacent plates remain visible as the spine turns.
+    # Two pressed sliders. The flared top of each one slips under the next
+    # shell. Straight sections beside the midline interrupt the belt-like
+    # highlight of an elliptical loft. Leave a flexible seal above the hips.
+    band(name,DK,body,1090,1310,-2,nu=40,nv=10)
+    stamp(name,PAINT,[
+        [(0,113,1112),(38,111,1113),(75,103,1121),(92,96,1126),(101,86,1139)],
+        [(0,116,1153),(41,114,1154),(82,105,1161),(103,94,1169),(114,82,1179)],
+        [(0,114,1194),(43,112,1194),(86,104,1201),(107,92,1210),(119,79,1221)]],
+        -Y,fold=[.28,.19,.16],sweep=.41,samples=(3,3),bevel=1.65,depth=11,cuts=3)
+    stamp(name,PAINT,[
+        [(0,121,1186),(43,119,1187),(86,110,1194),(109,98,1204),(119,86,1213)],
+        [(0,126,1225),(46,124,1226),(91,114,1233),(115,102,1246),(127,88,1258)],
+        [(0,130,1268),(48,128,1269),(96,117,1277),(120,103,1290),(132,89,1304)]],
+        -Y,fold=[.28,.19,.16],sweep=.44,samples=(3,3),bevel=1.65,depth=11,cuts=3)
     for i in range(4):
         z = 1101+i*48
-        wave = lambda a:15*(1-cos(radians(2*a)))
-        band(name,DK,body,z-13,z+30,-2,nu=36,nv=3,wave=wave)
-        plate = sector(name,PAINT,body,[(0,-33,33,z+12,z+12,3),
-                                      (.23,-42,42,z+27,z+27,7),
-                                      (.77,-49,49,z+55,z+55,8),
-                                      (1,-48,48,z+66,z+66,6)],
-                       nu=20,nv=[0,.17,.24,.31,.68,.88,1],bevel=2,
-                       depth=12,bulge=1.8,crease=lambda u,v:-16*sin(pi*u)**1.43)
-        inset(name,TI,plate,[(0,.425,.575,.09,.09,1.25),
-                             (1,.407,.593,.181,.181,1.61)],-Y,nu=5,nv=1,
-              depth=3.7,bevel=.7)
         sector(name,TI,body,[(0,139,221,z+11,z+11,3),
                              (1,125,235,z+65,z+65,8)],
                nu=14,nv=3,bevel=1.76,depth=12,bulge=1.5,
                crease=lambda u,v:-10*sin(pi*u))
+    # One dark side return and a captive pin per slider. The pins are
+    # bronze, matching the cell frame and upper arm bushings.
+    for i in range(2):
+        z = 1101+i*82
         for s, suffix in MIRRORS:
-            outer = sector(name,TI if i%2==0 else PAINT,body,
-                           [(0,51,110,z+26,z+23,4),
-                            (.54,50,118,z+52,z+46,9),
-                            (1,64,124,z+78,z+66,10)],
-                           side=s,nu=8,nv=3,bevel=1.91,depth=11,bulge=3)
-            inset(name,DK,outer,[(0,.35,.72,.37,.31,1.21),
-                                 (1,.235,.752,.61,.53,1.52)],
-                  radial(s*86),nu=4,nv=1,bevel=.77,depth=4)
-            p = outer(.82,.43)
-            n = radial(111*s)
-            bolt(name,p+n*1.2,n,3.5)
-            sector(name,AU,body,[(0,39,50,z+22,z+29,4),
-                                  (1,48,60,z+59,z+68,7)],side=s,
-                   nu=3,nv=2,bevel=1.38,depth=9)
+            outer = sector(name,TI,body,
+                           [(0,41,113,z+37,z+22,4),
+                            (.54,45,118,z+82,z+63,7),
+                            (1,50,123,z+118,z+97,7)],
+                           side=s,nu=11,nv=5,bevel=1.6,depth=12,bulge=1.8)
+            inset(name,DK,outer,[(0,.36,.78,.34,.25,1.25),
+                                 (1,.279,.784,.496,.376,1.64)],
+                  radial(s*86),nu=6,nv=2,bevel=.72,depth=4)
+            p = outer(.84,.52)
+            n = radial(109*s)
+            bolt(name,p+n*1.45,n,4,AU)
     for s, suffix in MIRRORS:
         for i in range(2):
             a = 125+6*i

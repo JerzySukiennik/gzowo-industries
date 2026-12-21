@@ -296,6 +296,10 @@ class Founder:
             a_y=arc_y.copy()
             if self.complex:
                 a_y+=(.13 if sign==1 else -.18)*zone*np.where(top,1.,-.5)
+                # The cheek supports the temporal corner. The lowest point of
+                # the lower margin is slightly lateral to the pupil.
+                a_y+=low*zone*(.58*gauss((arc_x-23.4)/4.2)
+                                   +.71*gauss((arc_x-42)/4.5)-.26*gauss((arc_x-34)/4.7))
             else:
                 a_y+=np.where(top,.93*zone,-.33*zone)
             rest=self.p[rings].copy()
@@ -316,12 +320,16 @@ class Founder:
                 outer=base[:,2]+1.15
                 fold=np.where(top,-.72*gauss((n-7.45)/1.31),-.47*gauss((n-8.3)/1.29))
                 thickness=[-2.95,-.89,.25,1.32,1.68,1.75,1.59,1.3,1.28,1.55,1.66,1.42][n]
+                if self.complex:
+                    roll=low*zone
+                    yy+=roll*(.23*gauss((n-2.2)/1.15)-.23*gauss((n-5)/1.44))
+                    thickness+=roll*(.43*gauss((n-4.1)/1.32)-.18*gauss((n-6.7)/1.25))
                 contact=sphere_z(xx,yy)+thickness
                 skew=smooth(28,16,xx)*10.25+smooth(37,47,xx)*5.82
                 edge=np.maximum(contact,skew+thickness)
                 edge=mix(edge,outer,.51*smooth(37,47,xx)+.62*smooth(25,17,xx))
                 zz=mix(edge,outer,smooth(4.1,10.5,n))+fold
-                zz=np.maximum(zz,sphere_z(xx,yy)+min(thickness,.53)*1.)
+                zz=np.maximum(zz,sphere_z(xx,yy)+np.minimum(thickness,.53))
                 if n<2: zz-=.5
                 if n==0: zz-=2.1
                 now=np.column_stack([sign*xx,yy,zz])
@@ -331,13 +339,14 @@ class Founder:
                 seam=-2.83-.45*gauss((xx-32)/8)-.25*smooth(24.,17.,xx)
                 w=[1.,1.,1.,1.,.94,.76,.58,.47,.29,.12,.04,.0][n]
                 if n<=3:
-                    yb=seam+np.where(top,-.27,.23)
-                    yb=mix(yy,yb,smooth(16.7,19.5,xx)*smooth(46.7,44.4,xx))
+                    # Preserve contact when upward gaze is added to a blink.
+                    yb=seam+np.where(top,-.51,.44)
+                    yb=mix(yy,yb,smooth(16.5,19.3,xx)*smooth(46.9,44.5,xx))
                 else:
                     yb=yy+w*np.where(top,seam-a_y,seam-a_y)*zone
                 zb=zz+(sphere_z(xx,yb)-sphere_z(xx,yy))*zone
                 zb+=np.where(top,.24,-.1)*zone*w
-                zb=np.maximum(zb,sphere_z(xx,yb)+min(thickness,.46))
+                zb=np.maximum(zb,sphere_z(xx,yb)+np.minimum(thickness,.46))
                 blink.append(np.stack((xx*0,yb-yy,zb-zz),axis=1))
             self.rim.append(rings)
             self.blink.append(np.array(blink))
@@ -400,7 +409,7 @@ class Founder:
                     self.tint[r,:3]=[.91,.54,.52]
                     px[r]=target_x
                     py[r]=uy+np.where(arc,-2.,1.)+stretch*follow
-                if n==3: self.tint[r,:3]*=.46
+                if n==3: self.tint[r,:3]*=np.where(arc,.46,.66 if self.complex else .46)[:,None]
                 if n==4: self.tint[r,:3]*=.80
         self.uv=np.stack((sat((px+ATLAS_W*.5-631)/ATLAS_W),sat(1-py/ATLAS_H)),axis=1)
         # Offset duplicate samples at the nape, the only cylindrical seam.
@@ -469,7 +478,7 @@ class Founder:
                 yy=y[row]
                 for name,dy in [('eyeWide',np.where(rim,3.5,-1.30)),
                                 ('eyeSquint',np.where(rim,-1.0,2.9)),
-                                ('eyeLookUp',np.where(rim,2.5,.85)),
+                                ('eyeLookUp',np.where(rim,2.12,1.18)),
                                 ('eyeLookDown',np.where(rim,-3.18,-.9)),
                                 ('eyeLookIn',np.where(rim,-.39,.16)),
                                 ('eyeLookOut',np.where(rim,-.34,.08))]:

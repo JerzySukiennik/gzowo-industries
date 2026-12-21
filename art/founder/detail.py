@@ -89,15 +89,18 @@ def surfaces(route):
     fine=noise(rng,x.shape,.34)
     mid=noise(rng,x.shape,1.25)
     pores=np.minimum(0.,field-.15)**2
-    height=(.3*field+.19*fine+.42*mid-.30*pores)*(1+.49*cheeks)
+    height=(.3*field+.19*fine+.42*mid-.30*pores)*(1+(.09 if route=='B' else .49)*cheeks)
     height+=1.2*lips*noise(rng,x.shape,3.,.6)
     height+=np.sin(y*3.86+np.sin(.08*x)+.12*mid)*gauss((y+32)/11,x/41)*.55
     dy,dx=np.gradient(height)
     amount=.089 if route=='B' else .055
     tangent=norm(np.stack((-amount*dx,amount*dy,np.ones_like(dx)),axis=-1))
     image('pores'+route+'.png',127.5*(1+tangent))
-    rough=np.clip(.54-.133*nose-.158*lips-.054*cheeks+.18*brow+
-              .055*field+.045*mid+.022*noise(rng,x.shape,6),.24,.81)
+    grain=.055*field+.045*mid+.022*noise(rng,x.shape,6)
+    if route=='B':
+        nose=gauss((y-35)/22,x/12)
+        grain*=.64
+    rough=np.clip(.54-.143*nose-.158*lips-.026*cheeks+.18*brow+grain,.27,.81)
     image('sebum'+route+'.png',rough*255)
     del Y,X,y,x,tangent,dy,dx,height,field,fine,mid,rough
     # A custom polar iris field. Fibres branch, bunch, and break near the collarette.
@@ -118,7 +121,10 @@ def surfaces(route):
     inner=(np.array([.407,.272,.106]) if route=='B' else np.array([.40,.29,.17]))
     outer=(np.array([.222,.235,.155]) if route=='B' else np.array([.19,.30,.34]))
     iris=mix(inner,outer,smooth(.40,.81,r+.045*crypts)[...,None])
-    iris*=((1+val)*(.22+.78*smooth(.28,.42,r))*(.17+.83*smooth(.995,.885,r)))[...,None]
+    # Pigment thins gradually across the limbus. Avoid a concentric black
+    # outline by varying its width along the outer iris fibres.
+    limbus=.50+.50*smooth(1.02,.81,r+.022*crypts)
+    iris*=((1+val)*(.22+.78*smooth(.28,.42,r))*limbus)[...,None]
     iris+=.018
     image('Iris'+route+'.png',255*iris)
     # Continuous sclera texture including subtle veins at the periphery.
@@ -153,12 +159,15 @@ def eyes(v):
         tag=side[0]
         group='Eye_'+tag
         # The iris is a recessed annulus inside a convex cornea.
-        t=np.linspace(np.arcsin(5.88/GLOBE),np.pi-.01,26)
+        # Close spacing at the limbus gives a continuous transition from the
+        # dark iris into the translucent sclera even at a grazing angle.
+        t=np.r_[np.arcsin(np.array([5.88,6.11,6.43,6.88])/GLOBE),
+                np.linspace(np.arcsin(7.61/GLOBE),np.pi-.01,25)]
         rr=np.sin(t)*GLOBE
         zz=np.cos(t)*GLOBE
         color=[]
         for r,z in zip(rr,zz):
-            c=.29+.56*smooth(5.95,6.76,r)
+            c=.092+.72*smooth(5.65,7.63,r)
             color.append([c,c,c,1])
         revolve(v,'Sclera_'+tag,'Sclera',(0,0,0),rr,zz,15.8,color,group=group)
         r=np.array([2.24,2.32,2.69,3.36,4.,4.7,5.25,5.65,5.91,6.05])
@@ -167,7 +176,8 @@ def eyes(v):
         d={'pupilDilate':r+1.4*sat((6.-r)/4.),'pupilConstrict':r-.72*sat((6.-r)/4.)}
         col=np.ones((len(r),4))
         col[0,:3]*=.17
-        col[-1,:3]*=.14
+        col[-2:,:3]*=.79
+        col[:,:3]*=[.95,.96,.93] if ii else [1.,.98,.97]
         revolve(v,'Iris_'+tag,'Iris',(0,0,0),r,z,6.,col,d,group,seg=72)
         r=np.array([.001,1.4,2.24,2.32])
         d={'pupilDilate':r*1.579,'pupilConstrict':r*.699}
@@ -182,31 +192,37 @@ def eyes(v):
         # Cyclic splines fitted to the Catmull-Clark limit curve.
         def fit(arr,arc):
             return CubicSpline(np.arange(29),np.concatenate((arr,arr[:1])),bc_type='periodic')(arc%28.)
-        arc=np.linspace(7.5,21.6,56)
+        arc=np.linspace(7.5,21.6,88)
         root=fit(v.V[idx],arc)
-        root[:,2]+=.085
-        root[:,1]+=.145
+        root[:,2]+=.134
+        root[:,1]+=.23
         d={k:fit(b[idx],arc) for k,b in v.D.items() if np.max(np.abs(b[idx]))>.01}
-        w=.045+.084*np.sin(np.linspace(0,np.pi,len(root)))
+        # A fine, uneven meniscus follows the lid through a full blink.
+        phase=np.linspace(0,np.pi,len(root))
+        glints=.34+.66*smooth(-.52,.46,np.sin(25*phase+ii)+.6*np.cos(11*phase-ii))
+        w=.039+.135*np.sin(phase)**.7*glints
         tube(v,"Tears_"+tag,'Wetline',root,w,d)
         # A shaded, vascular inner corner.
         p=np.array([s*18.58,-3.64,10.09])
         blob(v,'Caruncle_'+tag,'Mucosa',p,[2.62,.92,2.27],lat=8,lon=16)
-        # Occlusion film immediately above the eye. Transparent vertices keep the iris legible.
-        arc=np.linspace(-6.,6.,48)
+        # Two soft occlusion gradients, rigged to the upper and lower margins.
+        # Leave space for the corneal bulge as the eye tracks a moving target.
+        arc=np.stack((np.linspace(-6.,6.,48),np.linspace(8.,21.55,48)))
         idx=np.searchsorted(v.live,lids[2])
-        weights=np.array([-.62,.22,1.16,2.6,4.2])
+        weights=np.array([[.49,-.29,-1.47,-2.79,-4.43,-6.11],
+                          [-.36,.18,.53,.90,1.44,2.13]])
         def shade(Q):
             outer=fit(Q[idx],arc)
-            xx=np.tile(outer[:,0][None,:],(len(weights),1))
-            yy=outer[:,1][None,:]-weights[:,None]
-            zz=sphere_z(s*xx,yy)+.135
+            yy=outer[:,None,:,1]+weights[:,:,None]
+            xx=np.broadcast_to(outer[:,None,:,0],yy.shape)
+            zz=sphere_z(s*xx,yy)+.31
             return np.stack((xx,yy,zz),axis=-1).reshape(-1,3)
         sh=shade(v.V)
         keys={k:shade(v.V+b)-sh for k,b in v.D.items() if np.max(np.abs(b[idx]))>.01}
         col=np.ones((len(sh),4))
-        col[:,3]=np.repeat([.78,.53,.26,.062,0.],len(arc))
-        v.put("Occlusion_"+tag,'Shadow',sh,grid_faces(len(weights),len(arc),reverse=s<0),col,d=keys)
+        col[:,3]=.69*np.repeat([.91,.73,.47,.23,.064,0.,.61,.39,.23,.12,.043,0.],arc.shape[-1])
+        grid=grid_faces(weights.shape[-1],arc.shape[-1],reverse=s<0)
+        v.put("Occlusion_"+tag,'Shadow',sh,np.vstack((grid,grid+len(sh)//2)),col,d=keys)
         lashes(v,ii,s,tag,fit)
         reflections(v,tag,group)
 

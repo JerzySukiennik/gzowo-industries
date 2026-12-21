@@ -70,7 +70,7 @@ def finish(key, color, metallic, rough, coat=0, coat_rough=.1, texture=None, glo
 def finishes():
     # The factory demonstrator is bare metal. Each finish remains independent
     # so a full custom paint job does not recolour seals or optical glass.
-    finish(PAINT, (.56, .57, .575), .925, .254, .12, .17, (.010, 'wire'))
+    finish(PAINT, (.477, .493, .506), .925, .31, .12, .19, (.012, 'wire'))
     finish(AU, (.705, .486, .265), .93, .295, .12, .18, (.011, 'wire'))
     finish(TI, (.239, .259, .277), .89, .305, .07, .27, (.013, 'wire'))
     finish(DK, (.023, .030, .039), .56, .356)

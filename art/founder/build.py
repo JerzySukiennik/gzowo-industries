@@ -54,7 +54,7 @@ def parent(name,point=(0,0,0),group=None):
 
 
 def shader(name,color=(1,1,1),rough=.5,albedo=None,normal=None,coating=0.,coatrough=.09,
-           alpha=None,sss=0.,sides=False,vertex=False,ior=1.45):
+           alpha=None,sss=0.,sides=False,vertex=False,ior=1.45,normal_strength=1.):
     m=bpy.data.materials.new(name)
     m.use_nodes=True
     m.use_backface_culling=not sides
@@ -81,6 +81,7 @@ def shader(name,color=(1,1,1),rough=.5,albedo=None,normal=None,coating=0.,coatro
     if normal:
         n=texture(normal,True)
         c=nt.nodes.new('ShaderNodeNormalMap')
+        c.inputs['Strength'].default_value=normal_strength
         c.location=(-445,-550)
         nt.links.new(n.outputs['Color'],c.inputs['Color'])
         nt.links.new(c.outputs['Normal'],b.inputs['Normal'])
@@ -101,19 +102,20 @@ def shader(name,color=(1,1,1),rough=.5,albedo=None,normal=None,coating=0.,coatro
 
 def material_library():
     shader('Skin',rough='sebum'+route+'.png',albedo='Complexion'+route+'.png',
-           normal='pores'+route+'.png',vertex=True,sss=.28 if route=='B' else .095,ior=1.405)
-    shader('Sclera',rough=.113,albedo='Sclera.png',vertex=True,coating=.54,coatrough=.062,ior=1.376)
+           normal='pores'+route+'.png',vertex=True,sss=.28 if route=='B' else .095,ior=1.405,
+           normal_strength=.63 if route=='B' else 1.)
+    shader('Sclera',rough=.17,albedo='Sclera.png',vertex=True,coating=.39,coatrough=.096,ior=1.376)
     shader('Iris',rough=.58,albedo='Iris'+route+'.png',vertex=True,ior=1.11)
     shader('Pupil',(.001,.0006,.00048),rough=.64,ior=1.03)
-    for name,color,gain in [('Softbox',(.79,.92,1.),3.8),('Strip',(.64,.83,1.),.96),
-                            ('Reflection',(.31,.43,.52),.26)]:
+    for name,color,gain in [('Softbox',(.79,.92,1.),3.35),('Strip',(.22,.31,.37),.29),
+                            ('Reflection',(.14,.20,.24),.13)]:
         ref=shader(name,color,rough=.13,sides=True)
         b=ref.node_tree.nodes.get('Principled BSDF')
         b.inputs['Emission Color'].default_value=(*color,1.)
         b.inputs['Emission Strength'].default_value=gain
     shader('Cornea',(.19,.28,.32),rough=.054,coating=1.,coatrough=.04,alpha=.061,ior=1.375)
     shader('Mucosa',(.294,.081,.065),rough=.22,coating=.84,coatrough=.11)
-    shader('Wetline',(.51,.21,.17),rough=.079,coating=.91,coatrough=.054,ior=1.38)
+    shader('Wetline',(.38,.155,.13),rough=.105,coating=.87,coatrough=.067,ior=1.38)
     shader('Shadow',(.022,.007,.005),rough=.9,alpha=.997,vertex=True,ior=1.01)
     shader('Lash',(.032,.014,.009),rough=.61,sides=True,vertex=True)
     shader('Enamel',(.80,.68,.52),rough=.29,vertex=True,sss=.11)
@@ -129,7 +131,7 @@ def material_library():
     nt.links.new(tex.outputs['Alpha'],mask.inputs[0])
     nt.links.new(mask.outputs[0],nt.nodes.get('Principled BSDF').inputs['Alpha'])
     shader('HairRoot',rough=.648,albedo='Comb.png',normal='Brush.png',vertex=True,ior=1.235)
-    shader('HairFiber',(.041,.025,.016),rough=.58,vertex=True,sides=True,ior=1.266)
+    shader('HairFiber',(.041,.025,.016),rough=.58,vertex=True,sides=True,ior=1.266,alpha=.997)
     shader('Stubble',(.052,.026,.014),rough=.61,vertex=True,sides=True,ior=1.31)
     shader('Brow',(.043,.022,.013),rough=.52,vertex=True,sides=True,ior=1.32)
 
@@ -253,7 +255,7 @@ def preview():
     sc.cycles.glossy_bounces=2
     sc.cycles.transparent_max_bounces=8
     sc.render.threads_mode='FIXED'
-    sc.render.threads=4
+    sc.render.threads=3
     sc.render.resolution_percentage=100
     sc.render.resolution_x=args.size
     sc.render.resolution_y=args.size

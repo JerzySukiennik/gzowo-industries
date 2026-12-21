@@ -24,19 +24,28 @@ def build():
 def shoulder(s,suffix,form):
     name = 'shell_shoulder_'+suffix
     ellipsoid('joint_shoulder_'+suffix,SU,(s*225,0,1492),(84,83,73),22,12)
-    # The transverse arch ends in a knuckled bend down the deltoid.
+    # Press a flat central deck into the cap with front and rear rolled
+    # returns. The equipment seat retains its original position at v=.75.
+    section = [V((d,h)) for d,h in [(-.968,-.135),(-1,.426),(-.923,.754),
+               (-.736,.931),(-.448,.989),(0,1),(.448,.989),(.736,.931),
+               (.923,.754),(1,.426),(.968,-.135)]]
+    radii = [.33,.24,.21,.4,.47,.4,.21,.24,.33]
+    deck = bent_line(section,5,radii).y
+
     def arch(u,v):
         x,z0,z1,width = curve([
-            (0,185,1492,1548,76),(.16,202,1485,1565,90),
-            (.4,247,1463,1574,102),(.63,289,1442,1563,97),
-            (.8,319,1433,1530,80),(.93,333,1423,1482,57),
-            (1,338,1420,1454,28)],v)
-        a = mix(-1.78,1.78,u)
-        z = mix(z0,z1,power(cos(a),.83))
-        shift = sin(a)**2 * (8.5 - v*22)
-        return V((s*(x+shift),width*power(sin(a),.947),z))
-    panel(name, PAINT, arch, 16, [0,.064,.13,.2,.26,.34,.43,.52,.62,.69,.76,.82,.9,.95,1],
-          hint=V((s*.48,0,1)),bevel=2.8,depth=12,cuts=3)
+            (0,185,1495,1553,76),(.16,202,1485,1570,90),
+            (.4,247,1463,1574,102),(.595,284,1449,1571,100),
+            (.69,301,1441,1557,94),(.75,311.2719,1437,1542.4277,88),
+            (.855,329,1428,1513,70),(.93,337,1423,1480,51),
+            (1,340,1420,1454,28)],v)
+        d,h = bent_line(section,u*10,radii)
+        z = mix(z0,z1,h/deck)
+        shift = d*d * (8.5 - v*22)
+        return V((s*(x+shift),width*d,z))
+    panel(name, PAINT, arch, rail_samples(11,radii,2),
+          [0,.064,.13,.2,.26,.34,.43,.52,.595,.63,.69,.75,.81,.855,.9,.95,1],
+          hint=V((s*.48,0,1)),bevel=2.65,depth=12,cuts=3)
     # Continuous raked inset across the casting. Front and rear strips
     # taper to a common air scoop on the lateral face.
     inset(name,DK,arch,[(0,.02,.98,.168,.168,1.58),
@@ -46,8 +55,8 @@ def shoulder(s,suffix,form):
         def half(u,v):
             return arch(1-u if flip else u,v)
         hint = V((.35*s,1 if flip else -1,.37)).normalized()
-        inset(name,AU,half,[(0,.057,.091,.203,.232,1.74),(.6,.063,.151,.493,.528,2.4),
-                            (1,.127,.208,.703,.746,1.96)],
+        inset(name,AU,half,[(0,.069,.081,.203,.224,1.66),(.6,.102,.136,.493,.524,2.28),
+                            (1,.149,.17,.703,.739,1.97)],
               hint,nu=3,nv=8,depth=4,bevel=1.28)
         inset(name,DK,half,[(0,.239,.253,.452,.455,1.5),
                             (1,.284,.293,.828,.841,2.05)],
