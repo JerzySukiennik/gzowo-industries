@@ -11,3 +11,9 @@ Local session resume: read PROMPT.md, PROGRESS.md and PLAN.md before continuing,
 ## Local live review
 
 The requested constant URL is http://localhost:5177/ (npm run dev, Vite, 127.0.0.1). Keep it working while advancing to gameplay. The in-progress GLB viewer shows the real exports, plus the source portrait and helmet render. New exports register automatically. A private local panel collects optional star ratings and notes against the selected asset, subcomponent, revision and viewing angle. The note file stays outside Git. Check with npm run feedback regularly as requested. After reading, use npm run feedback -- --read, then address specific issues and update the player. Preserve access to this panel when introducing the game.
+
+## 2026-12-21, M0 resumed
+
+The 19-slot checker passes on mark.glb (round first draft). Local feedback reviewed. Rework the helmet as squared-off interlocking plates, fitted to the actual founder, narrow optical apertures and a smoother restrained, brushed metal shell. Reduce clutter on the suit. Eliminate coplanar surfaces on the deck. Replace the coupe with the owner's white 2026 Roadster from the separate vehicle studio as specifically requested. Do not fetch any earlier superhero work. Use the same live URL and check npm run feedback throughout development. If needed, start the local Vite server via python3 Niepotrzebne/tools/open-local.py from project root.
+
+Current authoring paths are art/mark, art/hangar, art/founder and art/gantry. Original round GLB at Niepotrzebne/m0/round.glb. Founder B is in development. The game loop is next. Use Blender CLI under /Applications/Blender.app/Contents/MacOS/Blender. Serialize short local previews using a shared temporary Niepotrzebne/render.lock directory and limit threads when the Mac is busy. Keep the remote first-flight branch, never change the published master branch. No public game deployment.

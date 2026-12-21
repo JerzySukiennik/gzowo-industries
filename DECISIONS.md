@@ -7,3 +7,5 @@
 - 2026-12-20. Start with a playable design bench and a launch via the ocean-facing opening to shorten the first input delay and leave the longer story prologue for polish.
 - 2026-12-20. Model a fictional founder from an original synthetic skin reference and compare two 3D treatments without an account-dependent capture pipeline.
 - 2026-12-20. Test a sculpted flight corridor and ocean before expanding the coastline so the player can launch and return throughout development.
+- 2026-12-21. Replace the panoramic motorcycle-like helmet with a fitted angular face shield built from visibly distinct structural plates, and simplify the metal shell after the first local review.
+- 2026-12-21. Use the owner's white Roadster from his recent vehicle studio at his request, leaving its driving system and all unrelated assets out of the game.
