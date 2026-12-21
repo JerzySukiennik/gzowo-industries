@@ -7,7 +7,7 @@ import helmet from '../../art/source/visor.png'
 type Entry = [string, string, string, string, string?]
 const refs: Record<string, Entry> = {
   visor: [
-    'Hełm',
+    'Pierwszy hełm',
     'Mark 01',
     'Blender  /  Pierwszy odlew',
     'Panoramiczny wizjer i segmentowy pas optyczny',
@@ -22,7 +22,6 @@ const refs: Record<string, Entry> = {
   ],
 }
 const models: Record<string, Entry> = {
-  partial: ['Prototyp', 'Mark 01', 'Zbroja  /  Pierwszy model 3D', 'Obróć myszką · Przybliż kółkiem'],
   mark: ['Zbroja', 'Mark 01', 'Zbroja  /  Model 3D', 'Obróć myszką · Przybliż kółkiem'],
   hangar: ['Warsztat', 'Warsztat', 'Malibu  /  Model 3D', 'Obróć myszką · Przesuń prawym przyciskiem'],
   founder: ['Twarz 3D', 'Założyciel', 'Postać  /  Model 3D', 'Obróć myszką · Przybliż kółkiem'],

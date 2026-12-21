@@ -221,3 +221,51 @@ button[aria-current='true']:before {
     );
   }
 }
+.stage {
+  position: absolute;
+  inset: 0;
+}
+.controls {
+  position: absolute;
+  top: calc(var(--pad) + 52px);
+  left: var(--pad);
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 7px;
+}
+.controls button {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.1;
+  color: #e3edf2;
+  background: #09141beb;
+  padding: 10px 12px;
+  border: 1px solid #d5faff33;
+  border-radius: 6px;
+}
+.controls button:hover {
+  border-color: #9deafa;
+  color: #9deafa;
+}
+@media (max-width: 720px) {
+  .controls {
+    top: 68px;
+    gap: 4px;
+  }
+  .controls button {
+    font-size: 12px;
+    padding: 8px;
+  }
+  .stage .controls {
+    left: 16px;
+  }
+}
+@media (min-width: 721px) {
+  #view .source {
+    left: 1.3%;
+  }
+}
+.controls {
+  z-index: 2;
+}
